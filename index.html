@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Padaria &amp; Confeitaria Trigo Dourado — Cardápio Digital</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- FontAwesome 6 CDN -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+
+  <!-- QRCode.js CDN (para geração de QR Code Pix EMV real) -->
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  ></script>
+
+  <!-- Tailwind CSS via CDN com cores ligadas às Variáveis CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            espresso: {
+              950: 'var(--color-primary-dark, #23140C)',
+              900: 'var(--color-primary, #3D2314)',
+              800: 'var(--color-primary-light, #5C3620)',
+              700: 'var(--color-muted, #7A4B2F)',
+            },
+            cream: {
+              50: 'var(--color-bg, #FDFBF7)',
+              100: 'var(--color-bg-soft, #F5EFE6)',
+              200: 'var(--color-border, #EAE0D0)',
+              300: 'var(--color-border-strong, #D8C7B0)',
+            },
+            terracotta: {
+              500: 'var(--color-accent, #C85A32)',
+              600: 'var(--color-accent-hover, #A84420)',
+              700: 'var(--color-accent-hover, #8A3517)',
+              50: 'var(--color-accent-soft, #FDF3EF)',
+              100: 'var(--color-accent-soft, #FAE2D8)',
+            },
+            card: 'var(--color-surface, #FFFFFF)',
+            ink: 'var(--color-text, #23140C)',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Arquivos separados do projeto -->
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="db.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body class="bg-cream-50 text-ink antialiased selection:bg-terracotta-500 selection:text-white">
+
+  <!-- =========================================================
+       1. BANNER DE MODO DEMONSTRAÇÃO
+  ========================================================== -->
+  <div id="demo-banner" class="bg-espresso-950 text-white text-xs sm:text-sm py-2 px-4 border-b border-espresso-800">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide">
+          <i class="fa-solid fa-flask"></i> Demo
+        </span>
+        <span class="text-white/90">
+          <strong class="text-white">Modo Demonstração</strong> — Dados fictícios para teste • PIN Admin:
+          <code class="bg-white/15 px-1.5 py-0.5 rounded text-amber-300 font-bold">1234</code>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-simulate-order"
+          type="button"
+          class="inline-flex items-center gap-1.5 bg-terracotta-500 hover:bg-terracotta-600 active:scale-[0.98] text-white font-semibold px-3 py-1 rounded-full text-xs transition shadow-sm cursor-pointer"
+        >
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Simular Pedido</span>
+        </button>
+        <button
+          id="btn-open-admin-banner"
+          type="button"
+          class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white font-semibold px-3 py-1 rounded-full text-xs transition border border-white/20 cursor-pointer"
+        >
+          <i class="fa-solid fa-sliders"></i>
+          <span>Painel Admin</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       2. CABEÇALHO DINÂMICO DA PADARIA
+  ========================================================== -->
+  <header class="relative">
+    <div class="h-44 sm:h-56 w-full relative overflow-hidden bg-espresso-900">
+      <img
+        id="store-cover-img"
+        src=""
+        alt="Capa da padaria"
+        class="w-full h-full object-cover object-center opacity-60 transition-opacity duration-300"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/20"></div>
+
+      <button
+        id="btn-open-admin-header"
+        type="button"
+        title="Acessar Painel Administrativo"
+        class="absolute top-3 right-3 bg-black/60 hover:bg-black/80 text-white backdrop-blur-sm border border-white/20 px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+      >
+        <i class="fa-solid fa-gear text-amber-300"></i>
+        <span class="hidden sm:inline">Admin</span>
+      </button>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 -mt-20 sm:-mt-24 relative z-10 pb-4">
+      <div class="bg-card rounded-2xl shadow-lg border border-cream-200 p-4 sm:p-6 transition-colors">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-4">
+            <div
+              id="store-logo-container"
+              class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-espresso-900 border-2 border-cream-200 shadow-md flex items-center justify-center shrink-0 overflow-hidden"
+            ></div>
+
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span id="store-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+                <span class="inline-flex items-center gap-1 bg-cream-100 text-ink px-2.5 py-0.5 rounded-full text-xs font-medium">
+                  <i class="fa-solid fa-star text-amber-500 text-[11px]"></i> 4,9 (340+ avaliações)
+                </span>
+              </div>
+
+              <h1 id="store-name-heading" class="text-xl sm:text-3xl font-bold text-ink tracking-tight leading-tight">
+                Padaria &amp; Confeitaria Trigo Dourado
+              </h1>
+              <p id="store-subtitle-text" class="text-xs sm:text-sm text-espresso-700 mt-1">
+                Pães de fermentação natural, folhados na manteiga e cafés especiais direto do forno.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-cream-200">
+            <button
+              id="btn-open-info"
+              type="button"
+              class="inline-flex items-center gap-2 bg-cream-100 hover:bg-cream-200 text-ink font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer"
+            >
+              <i class="fa-solid fa-circle-info text-terracotta-500"></i>
+              <span>Informações da Loja</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-cream-200 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-ink">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-motorcycle text-terracotta-500"></i>
+            <span>Entrega: <strong id="store-delivery-time">30–45 min</strong></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-bag-shopping text-terracotta-500"></i>
+            <span>Retirada no balcão: <strong id="store-pickup-time">15 min (Grátis)</strong></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-tag text-terracotta-500"></i>
+            <span>Taxa fixa delivery: <strong id="store-delivery-fee-display">R$ 6,00</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       3. BUSCA E NAVEGAÇÃO POR CATEGORIAS (STICKY)
+  ========================================================== -->
+  <nav id="sticky-nav" class="sticky top-0 z-30 bg-cream-50 backdrop-blur-md border-b border-cream-200 shadow-xs transition-colors">
+    <div class="max-w-5xl mx-auto px-4 pt-3 pb-2.5 space-y-3">
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-espresso-700 text-sm opacity-70"></i>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Buscar pão francês, croissant, coxinha, cappuccino..."
+          aria-label="Buscar itens no cardápio"
+          class="w-full bg-card border border-cream-300 focus:border-terracotta-500 rounded-xl pl-10 pr-10 py-2.5 text-sm text-ink placeholder:text-espresso-700/60 outline-none transition"
+        />
+        <button
+          id="btn-clear-search"
+          type="button"
+          aria-label="Limpar busca"
+          class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-espresso-700 hover:text-ink p-1 cursor-pointer"
+        >
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
+
+      <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       4. CATÁLOGO DEMONSTRATIVO RICO
+  ========================================================== -->
+  <main class="max-w-5xl mx-auto px-4 py-6 pb-32">
+    <div id="search-status" class="hidden mb-5 flex items-center justify-between bg-terracotta-50 border border-cream-200 rounded-xl px-4 py-2.5 text-sm text-ink">
+      <span id="search-status-text"></span>
+      <button id="btn-reset-search-banner" type="button" class="text-terracotta-500 font-semibold hover:underline cursor-pointer">
+        Limpar filtro
+      </button>
+    </div>
+
+    <div id="catalog-container" class="space-y-10"></div>
+
+    <div id="empty-search-state" class="hidden text-center py-14 px-4 bg-card rounded-2xl border border-cream-200">
+      <div class="w-16 h-16 rounded-full bg-cream-100 text-terracotta-500 flex items-center justify-center mx-auto mb-3 text-2xl">
+        <i class="fa-solid fa-bread-slice"></i>
+      </div>
+      <h3 class="text-lg font-bold text-ink">Nenhum item encontrado</h3>
+      <p class="text-sm text-espresso-700 mt-1 max-w-sm mx-auto">
+        Não encontramos nada com esse termo ou todas as seções estão temporariamente desativadas.
+      </p>
+      <button
+        id="btn-empty-reset"
+        type="button"
+        class="mt-4 inline-flex items-center gap-2 bg-terracotta-500 hover:bg-terracotta-600 text-white font-semibold px-4 py-2 rounded-xl text-sm transition cursor-pointer"
+      >
+        Ver todo o cardápio
+      </button>
+    </div>
+  </main>
+
+  <footer class="border-t border-cream-200 bg-cream-100 py-8 px-4 pb-28 text-center text-xs text-espresso-700 transition-colors">
+    <div class="max-w-5xl mx-auto space-y-1.5">
+      <p id="footer-store-name" class="font-serif-brand text-base font-bold text-ink">Padaria &amp; Confeitaria Trigo Dourado</p>
+      <p id="footer-store-info">Rua das Acácias, 482 — Jardim Paulista • Atendimento diário das 06h30 às 20h00</p>
+      <div class="pt-2">
+        <button id="btn-open-admin-footer" type="button" class="text-espresso-700 hover:text-terracotta-500 underline font-semibold cursor-pointer">
+          <i class="fa-solid fa-lock text-[10px] mr-1"></i>Gerenciar Cardápio, Banco &amp; Cores (Admin)
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       6A. BARRA INFERIOR FIXA DO CARRINHO
+  ========================================================== -->
+  <div id="floating-cart-bar" class="fixed bottom-0 left-0 right-0 z-30 p-3 sm:p-4 pointer-events-none translate-y-full transition-transform duration-300">
+    <div class="max-w-5xl mx-auto pointer-events-auto">
+      <button
+        id="btn-open-cart"
+        type="button"
+        class="w-full bg-espresso-900 hover:bg-espresso-950 active:scale-[0.99] text-white rounded-2xl shadow-2xl border border-white/15 px-4 sm:px-6 py-3.5 flex items-center justify-between transition cursor-pointer"
+      >
+        <div class="flex items-center gap-3">
+          <div class="relative bg-terracotta-500 w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-basket-shopping text-white"></i>
+            <span
+              id="cart-bar-count"
+              class="absolute -top-1.5 -right-1.5 bg-white text-stone-900 text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow"
+            >0</span>
+          </div>
+          <div class="text-left">
+            <p class="text-xs text-white/80 leading-none mb-1">Ver meu pedido</p>
+            <p id="cart-bar-items-label" class="text-sm font-semibold text-white leading-none">0 itens na sacola</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="text-right">
+            <span class="block text-[11px] text-white/75 leading-none mb-0.5">Subtotal</span>
+            <span id="cart-bar-total" class="text-base sm:text-lg font-bold text-white leading-none">R$ 0,00</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-terracotta-500 text-sm"></i>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       5. MODAL DE DETALHES DO PRODUTO
+  ========================================================== -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
+    <div id="product-modal-backdrop" class="absolute inset-0 bg-black/65 backdrop-blur-xs animate-fade-in"></div>
+
+    <div class="relative min-h-full flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none">
+      <div class="bg-card text-ink w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden pointer-events-auto animate-slide-up max-h-[92vh] flex flex-col">
+        <div class="relative h-56 sm:h-64 bg-cream-100 shrink-0">
+          <img id="modal-product-img" src="" alt="" class="w-full h-full object-cover" />
+          <button
+            id="btn-close-product-modal"
+            type="button"
+            aria-label="Fechar detalhes do produto"
+            class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-stone-900 shadow-md flex items-center justify-center transition cursor-pointer"
+          >
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+          <div id="modal-product-tags" class="absolute bottom-3 left-3 flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="p-5 overflow-y-auto custom-scroll space-y-5 flex-1">
+          <div>
+            <p id="modal-product-category" class="text-xs font-semibold uppercase tracking-wider text-terracotta-500 mb-1"></p>
+            <div class="flex items-start justify-between gap-3">
+              <h2 id="modal-product-title" class="text-xl sm:text-2xl font-bold text-ink leading-snug"></h2>
+              <span id="modal-product-base-price" class="text-lg font-bold text-ink shrink-0"></span>
+            </div>
+            <p id="modal-product-desc" class="text-sm text-espresso-700 mt-2 leading-relaxed"></p>
+          </div>
+
+          <div id="modal-addons-section" class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-sans text-sm font-bold text-ink">Adicionais e Preferências</h3>
+              <span class="text-[11px] font-medium bg-cream-100 text-ink px-2 py-0.5 rounded-full">Opcional</span>
+            </div>
+            <div id="modal-addons-list" class="space-y-2"></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="modal-product-obs" class="block text-sm font-bold text-ink">Alguma observação?</label>
+            <textarea
+              id="modal-product-obs"
+              rows="2"
+              maxlength="160"
+              placeholder='Ex: "Pão bem moreninho", "Sem açúcar", "Cortar ao meio"...'
+              class="w-full bg-cream-50 border border-cream-300 focus:border-terracotta-500 rounded-xl p-3 text-sm text-ink placeholder:text-espresso-700/60 outline-none resize-none transition"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 bg-cream-100 border-t border-cream-200 flex items-center gap-3 shrink-0">
+          <div class="flex items-center bg-card border border-cream-300 rounded-xl h-12 px-1">
+            <button id="modal-qty-minus" type="button" aria-label="Diminuir quantidade" class="w-9 h-10 flex items-center justify-center text-ink hover:text-terracotta-500 font-bold cursor-pointer">
+              <i class="fa-solid fa-minus text-xs"></i>
+            </button>
+            <span id="modal-qty-value" class="w-8 text-center font-bold text-ink text-sm">1</span>
+            <button id="modal-qty-plus" type="button" aria-label="Aumentar quantidade" class="w-9 h-10 flex items-center justify-center text-ink hover:text-terracotta-500 font-bold cursor-pointer">
+              <i class="fa-solid fa-plus text-xs"></i>
+            </button>
+          </div>
+
+          <button
+            id="btn-add-to-cart"
+            type="button"
+            class="flex-1 h-12 bg-terracotta-500 hover:bg-terracotta-600 active:scale-[0.99] text-white font-bold rounded-xl px-4 flex items-center justify-between text-sm sm:text-base transition shadow-md cursor-pointer"
+          >
+            <span>Adicionar ao Pedido</span>
+            <span id="modal-total-btn-price">R$ 0,00</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       6B. GAVETA LATERAL (DRAWER) DO CARRINHO & CHECKOUT
+  ========================================================== -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Sacola de pedidos">
+    <div id="cart-drawer-backdrop" class="absolute inset-0 bg-black/65 backdrop-blur-xs animate-fade-in"></div>
+
+    <div class="relative h-full flex justify-end pointer-events-none">
+      <div class="bg-cream-50 text-ink w-full max-w-md h-full shadow-2xl pointer-events-auto animate-slide-left flex flex-col">
+        <div class="bg-card px-5 py-4 border-b border-cream-200 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-basket-shopping text-terracotta-500 text-lg"></i>
+            <h2 class="text-xl font-bold text-ink">Seu Pedido</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-clear-cart" type="button" class="text-xs font-semibold text-espresso-700 hover:text-red-600 px-2 py-1 rounded-lg hover:bg-red-50 transition cursor-pointer">
+              Limpar
+            </button>
+            <button id="btn-close-cart" type="button" aria-label="Fechar sacola" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-ink flex items-center justify-center transition cursor-pointer">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5 space-y-6">
+          <div id="cart-empty-state" class="hidden text-center py-12 px-4">
+            <div class="w-16 h-16 rounded-full bg-cream-200 text-espresso-700 flex items-center justify-center mx-auto mb-3 text-2xl">
+              <i class="fa-solid fa-mug-hot"></i>
+            </div>
+            <h3 class="text-lg font-bold text-ink">Sua sacola está vazia</h3>
+            <p class="text-sm text-espresso-700 mt-1">
+              Adicione pães quentinhos, doces ou cafés do cardápio para montar seu pedido.
+            </p>
+          </div>
+
+          <div id="cart-items-section" class="space-y-3"></div>
+
+          <div id="cart-checkout-form" class="space-y-5">
+            <!-- Modalidade de recebimento -->
+            <div class="bg-card rounded-2xl border border-cream-200 p-4 space-y-3">
+              <h3 class="font-sans text-sm font-bold text-ink flex items-center gap-2">
+                <i class="fa-solid fa-truck-fast text-terracotta-500"></i> Como deseja receber?
+              </h3>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" data-delivery-mode="delivery" class="delivery-mode-btn flex flex-col items-start p-3 rounded-xl border-2 text-left transition cursor-pointer">
+                  <span class="text-sm font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-motorcycle"></i> Entrega
+                  </span>
+                  <span id="drawer-delivery-fee-hint" class="text-[11px] opacity-80 mt-0.5">Taxa fixa: R$ 6,00</span>
+                </button>
+                <button type="button" data-delivery-mode="pickup" class="delivery-mode-btn flex flex-col items-start p-3 rounded-xl border-2 text-left transition cursor-pointer">
+                  <span class="text-sm font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-store"></i> Retirada
+                  </span>
+                  <span class="text-[11px] opacity-80 mt-0.5">No balcão • Grátis</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Dados do cliente -->
+            <div class="bg-card rounded-2xl border border-cream-200 p-4 space-y-3">
+              <h3 class="font-sans text-sm font-bold text-ink flex items-center gap-2">
+                <i class="fa-solid fa-user text-terracotta-500"></i> Seus Dados
+              </h3>
+              <div>
+                <label for="customer-name" class="block text-xs font-semibold text-ink mb-1">Nome completo *</label>
+                <input id="customer-name" type="text" placeholder="Ex: Maria Clara Oliveira" class="w-full bg-cream-50 border border-cream-300 focus:border-terracotta-500 rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none transition" />
+              </div>
+
+              <div>
+                <label for="customer-phone" class="block text-xs font-semibold text-ink mb-1">Seu WhatsApp / Telefone *</label>
+                <input id="customer-phone" type="tel" maxlength="15" placeholder="(11) 99999-9999" class="w-full bg-cream-50 border border-cream-300 focus:border-terracotta-500 rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none transition" />
+              </div>
+
+              <div id="address-field-wrapper">
+                <label for="customer-address" class="block text-xs font-semibold text-ink mb-1">Endereço completo para entrega *</label>
+                <input id="customer-address" type="text" placeholder="Rua, número, complemento e bairro" class="w-full bg-cream-50 border border-cream-300 focus:border-terracotta-500 rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none transition" />
+              </div>
+
+              <div>
+                <label for="order-general-notes" class="block text-xs font-semibold text-ink mb-1">Observação geral do pedido (Opcional)</label>
+                <textarea id="order-general-notes" rows="2" maxlength="200" placeholder="Ex: Interfonar 42, enviar guardanapos..." class="w-full bg-cream-50 border border-cream-300 focus:border-terracotta-500 rounded-xl px-3.5 py-2 text-sm text-ink outline-none resize-none transition"></textarea>
+              </div>
+            </div>
+
+            <!-- Forma de pagamento -->
+            <div class="bg-card rounded-2xl border border-cream-200 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-sans text-sm font-bold text-ink flex items-center gap-2">
+                  <i class="fa-solid fa-wallet text-terracotta-500"></i> Forma de Pagamento
+                </h3>
+                <span class="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full">
+                  <i class="fa-solid fa-shield-halved mr-0.5"></i> Seguro
+                </span>
+              </div>
+
+              <div id="cart-payment-methods-list" class="grid grid-cols-2 gap-2"></div>
+
+              <div id="cash-change-wrapper" class="hidden pt-1">
+                <label for="cash-change" class="block text-xs font-semibold text-ink mb-1">Precisa de troco para quanto? (Opcional)</label>
+                <input id="cash-change" type="text" placeholder="Ex: Troco para R$ 100,00" class="w-full bg-cream-50 border border-cream-300 focus:border-terracotta-500 rounded-xl px-3.5 py-2 text-sm text-ink outline-none transition" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="cart-drawer-footer" class="bg-card border-t border-cream-200 p-4 sm:p-5 space-y-3 shrink-0">
+          <div class="space-y-1.5 text-sm">
+            <div class="flex justify-between text-espresso-700">
+              <span>Subtotal dos itens</span>
+              <span id="drawer-subtotal">R$ 0,00</span>
+            </div>
+            <div class="flex justify-between text-espresso-700">
+              <span id="drawer-fee-label">Taxa de entrega</span>
+              <span id="drawer-fee-value">R$ 6,00</span>
+            </div>
+            <div class="flex justify-between text-base font-bold text-ink pt-1.5 border-t border-cream-200">
+              <span>Total do Pedido</span>
+              <span id="drawer-total" class="text-terracotta-500 text-lg">R$ 0,00</span>
+            </div>
+          </div>
+
+          <button
+            id="btn-finish-checkout"
+            type="button"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2.5 shadow-lg transition cursor-pointer"
+          >
+            <i id="btn-finish-icon" class="fa-brands fa-whatsapp text-xl"></i>
+            <span id="btn-finish-label">Finalizar Pedido no WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL DE PAGAMENTO ONLINE (PIX QR CODE + GATEWAYS)
+  ========================================================== -->
+  <div id="online-payment-modal" class="fixed inset-0 z-[55] hidden" role="dialog" aria-modal="true">
+    <div id="online-payment-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-xs animate-fade-in"></div>
+    <div class="relative min-h-full flex items-center justify-center p-4 pointer-events-none">
+      <div class="bg-white text-stone-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden pointer-events-auto animate-slide-up max-h-[92vh] flex flex-col">
+        <div id="gateway-modal-header" class="p-5 text-white flex items-center justify-between bg-stone-900 shrink-0">
+          <div class="flex items-center gap-3">
+            <div id="gateway-header-icon" class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-xl">
+              <i class="fa-brands fa-pix"></i>
+            </div>
+            <div>
+              <h2 id="gateway-modal-title" class="text-lg font-bold leading-tight">Pagamento Online</h2>
+              <p id="gateway-modal-subtitle" class="text-xs opacity-85">Ambiente seguro</p>
+            </div>
+          </div>
+          <button id="btn-close-gateway-modal" type="button" aria-label="Fechar pagamento" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto custom-scroll space-y-4">
+          <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 flex items-center justify-between">
+            <span class="text-xs font-semibold text-stone-600 uppercase">Valor a pagar</span>
+            <span id="gateway-amount-display" class="text-xl font-bold text-stone-900">R$ 0,00</span>
+          </div>
+
+          <div id="gateway-pix-view" class="hidden space-y-4 text-center">
+            <div class="bg-white border-2 border-teal-500/30 rounded-2xl p-4 inline-flex flex-col items-center mx-auto shadow-xs">
+              <div id="pix-qrcode-container" class="p-2 bg-white rounded-xl"></div>
+              <p class="text-[11px] text-stone-600 mt-2">
+                Recebedor: <strong id="pix-merchant-display"></strong>
+              </p>
+            </div>
+
+            <div class="text-left space-y-1.5">
+              <label class="block text-xs font-bold text-stone-800">Pix Copia e Cola (BR Code EMV)</label>
+              <div class="flex gap-2">
+                <input id="pix-copy-paste-input" type="text" readonly class="flex-1 bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-mono text-stone-800 outline-none" />
+                <button id="btn-copy-pix-code" type="button" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition shrink-0 cursor-pointer">
+                  <i class="fa-regular fa-copy mr-1"></i>Copiar
+                </button>
+              </div>
+            </div>
+
+            <button id="btn-pix-confirm-whatsapp" type="button" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md transition cursor-pointer">
+              <i class="fa-brands fa-whatsapp text-lg"></i>
+              <span>Já paguei! Registrar e Enviar no WhatsApp</span>
+            </button>
+          </div>
+
+          <div id="gateway-card-view" class="hidden space-y-4">
+            <div id="gateway-mode-notice" class="rounded-xl p-3 text-xs border"></div>
+
+            <div id="gateway-sandbox-form" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Número do Cartão</label>
+                <div class="relative">
+                  <input id="gw-card-number" type="text" maxlength="19" placeholder="4532 •••• •••• 8910" class="w-full bg-stone-50 border border-stone-300 rounded-xl pl-3.5 pr-10 py-2.5 text-sm outline-none" />
+                  <i class="fa-regular fa-credit-card absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400"></i>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-700 mb-1">Validade</label>
+                  <input id="gw-card-exp" type="text" maxlength="5" placeholder="12/29" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-700 mb-1">CVV</label>
+                  <input id="gw-card-cvv" type="text" maxlength="4" placeholder="123" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Parcelamento</label>
+                <select id="gw-card-installments" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></select>
+              </div>
+            </div>
+
+            <button id="btn-process-gateway-payment" type="button" class="w-full bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md transition cursor-pointer">
+              <i class="fa-solid fa-lock"></i>
+              <span id="btn-process-gateway-label">Pagar Agora</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL DE INFORMAÇÕES DA PADARIA
+  ========================================================== -->
+  <div id="info-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div id="info-modal-backdrop" class="absolute inset-0 bg-black/65 backdrop-blur-xs animate-fade-in"></div>
+    <div class="relative min-h-full flex items-center justify-center p-4 pointer-events-none">
+      <div class="bg-card text-ink w-full max-w-md rounded-3xl shadow-2xl overflow-hidden pointer-events-auto animate-slide-up">
+        <div class="bg-espresso-900 text-white p-5 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-white/75 uppercase tracking-wider font-semibold">Sobre a Padaria</p>
+            <h2 id="info-modal-title" class="text-xl font-bold mt-0.5">Trigo Dourado</h2>
+          </div>
+          <button id="btn-close-info" type="button" aria-label="Fechar informações" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="p-5 space-y-4 text-sm text-ink">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-terracotta-50 text-terracotta-500 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div>
+              <p class="font-bold">Endereço</p>
+              <p id="info-modal-address" class="text-espresso-700"></p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-terracotta-50 text-terracotta-500 flex items-center justify-center shrink-0">
+              <i class="fa-regular fa-clock"></i>
+            </div>
+            <div>
+              <p class="font-bold">Horário de Funcionamento</p>
+              <p id="info-modal-hours" class="text-espresso-700"></p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-terracotta-50 text-terracotta-500 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-phone"></i>
+            </div>
+            <div>
+              <p class="font-bold">Contato &amp; Encomendas</p>
+              <p id="info-modal-contact" class="text-espresso-700"></p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-terracotta-50 text-terracotta-500 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-credit-card"></i>
+            </div>
+            <div>
+              <p class="font-bold">Pagamentos Aceitos</p>
+              <p id="info-modal-payments" class="text-espresso-700"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-5 pb-5">
+          <button id="btn-close-info-footer" type="button" class="w-full bg-cream-100 hover:bg-cream-200 text-ink font-bold py-2.5 rounded-xl transition cursor-pointer">
+            Entendi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL DE RESUMO / ENVIO NO WHATSAPP
+  ========================================================== -->
+  <div id="whatsapp-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="wa-modal-title">
+    <div id="whatsapp-modal-backdrop" class="absolute inset-0 bg-black/70 backdrop-blur-xs animate-fade-in"></div>
+    <div class="relative min-h-full flex items-center justify-center p-4 pointer-events-none">
+      <div class="bg-white text-stone-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden pointer-events-auto animate-slide-up">
+        <div id="wa-preview-view">
+          <div class="bg-emerald-700 text-white p-5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-xl">
+                <i class="fa-brands fa-whatsapp"></i>
+              </div>
+              <div>
+                <h2 id="wa-modal-title" class="text-lg font-bold leading-tight">Pedido Registrado!</h2>
+                <p id="wa-modal-target-subtitle" class="text-xs text-emerald-100"></p>
+              </div>
+            </div>
+            <button id="btn-close-wa-modal" type="button" aria-label="Fechar prévia" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <div class="bg-[#EFEAE2] p-3.5 rounded-2xl border border-stone-200 max-h-64 overflow-y-auto custom-scroll">
+              <div id="wa-message-preview" class="bg-[#D9FDD3] text-stone-900 rounded-xl p-3 text-xs leading-relaxed whitespace-pre-wrap shadow-xs font-sans"></div>
+            </div>
+
+            <div class="space-y-2.5">
+              <a
+                id="wa-external-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition shadow-md"
+              >
+                <i class="fa-brands fa-whatsapp text-lg"></i>
+                <span>Abrir Conversa no WhatsApp (wa.me)</span>
+              </a>
+
+              <button id="btn-simulate-sent" type="button" class="w-full bg-stone-900 hover:bg-stone-950 text-white font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm transition cursor-pointer">
+                <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                <span>Concluir e Limpar Sacola</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="wa-success-view" class="hidden p-7 text-center space-y-4">
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-3xl">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <div>
+            <span id="wa-success-order-code" class="text-xs font-bold uppercase tracking-wider text-terracotta-600">Pedido Registrado</span>
+            <h3 class="text-2xl font-bold text-stone-900 mt-1">Recebemos seu pedido!</h3>
+            <p class="text-sm text-stone-600 mt-2">
+              Seu pedido foi salvo no banco de dados e encaminhado para a padaria. Nossa equipe já está preparando tudo!
+            </p>
+          </div>
+          <button id="btn-finish-demo-reset" type="button" class="w-full bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold py-3 rounded-xl transition cursor-pointer">
+            Voltar ao Cardápio
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       7. MODAL DE LOGIN DO ADMIN (PIN)
+  ========================================================== -->
+  <div id="admin-pin-modal" class="fixed inset-0 z-[60] hidden" role="dialog" aria-modal="true">
+    <div id="admin-pin-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-xs animate-fade-in"></div>
+    <div class="relative min-h-full flex items-center justify-center p-4 pointer-events-none">
+      <div class="bg-white text-stone-900 w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden pointer-events-auto animate-slide-up p-6 space-y-4 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-stone-900 text-amber-300 flex items-center justify-center mx-auto text-2xl shadow-md">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-stone-900">Acesso ao Painel Admin</h2>
+          <p class="text-xs text-stone-600 mt-1">Digite o PIN administrativo (Padrão: <strong>1234</strong>)</p>
+        </div>
+        <form id="admin-pin-form" class="space-y-3">
+          <input
+            id="admin-pin-input"
+            type="password"
+            inputmode="numeric"
+            maxlength="12"
+            placeholder="••••"
+            class="w-full text-center tracking-[0.4em] text-lg font-bold bg-stone-50 border border-stone-300 focus:border-terracotta-500 rounded-xl py-3 outline-none"
+          />
+          <div class="flex gap-2">
+            <button id="btn-cancel-pin" type="button" class="flex-1 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">
+              Cancelar
+            </button>
+            <button type="submit" class="flex-1 bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">
+              Entrar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       8. PAINEL ADMINISTRATIVO COMPLETO (8 ABAS)
+  ========================================================== -->
+  <div id="admin-panel" class="fixed inset-0 z-[60] hidden bg-stone-100 text-stone-900 flex flex-col">
+    <header class="bg-stone-950 text-white px-4 sm:px-6 py-3.5 border-b border-stone-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-terracotta-500 flex items-center justify-center text-white font-bold shadow">
+          <i class="fa-solid fa-sliders"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold leading-tight">Painel Admin • Gestão Total</h2>
+          <p id="adm-db-status-pill" class="text-[11px] text-emerald-300 font-medium">Banco Local IndexedDB Ativo</p>
+        </div>
+      </div>
+
+      <button id="btn-admin-save-close" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
+        <i class="fa-solid fa-eye"></i>
+        <span>Ver Cardápio ao Vivo</span>
+      </button>
+    </header>
+
+    <div class="bg-white border-b border-stone-200 px-4 sm:px-6 shrink-0">
+      <div id="admin-tabs-bar" class="max-w-5xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar py-2.5">
+        <button type="button" data-admin-tab="orders" class="admin-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <i class="fa-solid fa-receipt mr-1.5"></i>Pedidos
+        </button>
+        <button type="button" data-admin-tab="store" class="admin-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <i class="fa-solid fa-store mr-1.5"></i>Loja &amp; Visual
+        </button>
+        <button type="button" data-admin-tab="colors" class="admin-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <i class="fa-solid fa-palette mr-1.5"></i>Cores &amp; Layout
+        </button>
+        <button type="button" data-admin-tab="categories" class="admin-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <i class="fa-solid fa-layer-group mr-1.5"></i>Seções
+        </button>
+        <button type="button" data-admin-tab="products" class="admin-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <i class="fa-solid fa-bread-slice mr-1.5"></i>Produtos
+        </button>
+        <button type="button" data-admin-tab="gateways" class="admin-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <i class="fa-solid fa-credit-card mr-1.5"></i>Pagamentos
+        </button>
+        <button type="button" data-admin-tab="whatsapp" class="admin-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <i class="fa-brands fa-whatsapp mr-1.5 text-emerald-600"></i>WhatsApp
+        </button>
+        <button type="button" data-admin-tab="database" class="admin-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <i class="fa-solid fa-database mr-1.5 text-indigo-600"></i>Banco de Dados
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6">
+      <div class="max-w-5xl mx-auto space-y-6 pb-12">
+
+        <!-- ABA 1: PEDIDOS -->
+        <section id="admin-tab-orders" class="admin-tab-pane space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-stone-200 p-4">
+              <p class="text-xs font-semibold text-stone-500 uppercase">Total de Pedidos</p>
+              <p id="adm-orders-total-count" class="text-2xl font-bold text-stone-900 mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-stone-200 p-4">
+              <p class="text-xs font-semibold text-stone-500 uppercase">Faturamento Registrado</p>
+              <p id="adm-orders-total-revenue" class="text-2xl font-bold text-emerald-700 mt-1">R$ 0,00</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-stone-200 p-4">
+              <p class="text-xs font-semibold text-stone-500 uppercase">Ticket Médio</p>
+              <p id="adm-orders-avg-ticket" class="text-2xl font-bold text-stone-900 mt-1">R$ 0,00</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="text-xs font-bold text-stone-700">Filtrar status:</label>
+              <select id="adm-orders-filter" class="bg-stone-50 border border-stone-300 rounded-xl px-3 py-1.5 text-xs font-semibold outline-none">
+                <option value="ALL">Todos os pedidos</option>
+                <option value="Novo">Novo</option>
+                <option value="Em preparo">Em preparo</option>
+                <option value="Saiu para entrega">Saiu para entrega</option>
+                <option value="Concluído">Concluído</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+            </div>
+            <button id="btn-adm-clear-orders" type="button" class="text-xs font-bold text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg transition cursor-pointer">
+              <i class="fa-regular fa-trash-can mr-1"></i>Limpar Histórico
+            </button>
+          </div>
+
+          <div id="adm-orders-list" class="space-y-3"></div>
+        </section>
+
+        <!-- ABA 2: LOJA & VISUAL -->
+        <section id="admin-tab-store" class="admin-tab-pane hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+              <h3 class="text-lg font-bold text-stone-900 border-b border-stone-200 pb-2">Identidade da Padaria</h3>
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Nome da Loja</label>
+                <input id="adm-store-name" type="text" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Subtítulo / Descrição Curta</label>
+                <textarea id="adm-store-subtitle" rows="2" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-sm outline-none resize-none"></textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Status de Funcionamento</label>
+                  <select id="adm-store-is-open" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm outline-none">
+                    <option value="true">Aberto agora (Verde)</option>
+                    <option value="false">Fechado no momento (Vermelho)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Texto do Status</label>
+                  <input id="adm-store-status-text" type="text" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Tempo de Entrega</label>
+                  <input id="adm-store-delivery-time" type="text" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Tempo de Retirada</label>
+                  <input id="adm-store-pickup-time" type="text" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Taxa Fixa Delivery (R$)</label>
+                  <input id="adm-store-fee" type="number" step="0.50" min="0" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">WhatsApp Pedidos</label>
+                  <input id="adm-store-whatsapp" type="text" placeholder="5511999998888" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-4">
+                <h3 class="text-lg font-bold text-stone-900 border-b border-stone-200 pb-2">Logo &amp; Imagem de Capa</h3>
+
+                <div class="space-y-2">
+                  <label class="block text-xs font-bold text-stone-700">Logo da Padaria (URL ou Upload)</label>
+                  <div class="flex items-center gap-3">
+                    <div id="adm-logo-preview" class="w-14 h-14 rounded-xl bg-stone-900 border border-stone-300 flex items-center justify-center shrink-0 overflow-hidden"></div>
+                    <div class="flex-1 space-y-1.5">
+                      <input id="adm-logo-url" type="text" placeholder="URL da logo ou vazio para SVG Trigo" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-1.5 text-xs outline-none" />
+                      <div class="flex items-center gap-2">
+                        <label class="inline-flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-900 font-semibold px-3 py-1 rounded-lg text-xs cursor-pointer">
+                          <i class="fa-solid fa-upload"></i> Enviar Arquivo
+                          <input id="adm-logo-file" type="file" accept="image/*" class="hidden" />
+                        </label>
+                        <button id="btn-adm-reset-logo" type="button" class="text-xs text-terracotta-600 hover:underline font-semibold cursor-pointer">Usar Logo Padrão</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-stone-200">
+                  <label class="block text-xs font-bold text-stone-700">Foto de Capa do Cabeçalho</label>
+                  <div class="h-24 w-full rounded-xl overflow-hidden bg-stone-900 relative">
+                    <img id="adm-cover-preview" src="" alt="Prévia da capa" class="w-full h-full object-cover opacity-80" />
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input id="adm-cover-url" type="text" placeholder="URL da imagem de capa" class="flex-1 min-w-[180px] bg-stone-50 border border-stone-300 rounded-xl px-3 py-1.5 text-xs outline-none" />
+                    <label class="inline-flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-900 font-semibold px-3 py-1.5 rounded-lg text-xs cursor-pointer">
+                      <i class="fa-solid fa-image"></i> Subir Foto
+                      <input id="adm-cover-file" type="file" accept="image/*" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+                <h3 class="text-lg font-bold text-stone-900 border-b border-stone-200 pb-2">Endereço, Horários &amp; Segurança</h3>
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Endereço Completo</label>
+                  <input id="adm-store-address" type="text" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Horários de Funcionamento</label>
+                  <input id="adm-store-hours" type="text" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm outline-none" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Telefone / E-mail</label>
+                    <input id="adm-store-contact" type="text" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">PIN do Painel Admin</label>
+                    <input id="adm-store-pin" type="text" maxlength="12" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm outline-none" />
+                  </div>
+                </div>
+                <label class="flex items-center gap-2.5 pt-2 cursor-pointer">
+                  <input id="adm-show-demo-banner" type="checkbox" class="w-4 h-4 accent-[#C85A32]" />
+                  <span class="text-xs font-semibold text-stone-800">Exibir barra de "Modo Demonstração" no topo do site</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button id="btn-adm-save-store" type="button" class="bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold px-6 py-3 rounded-xl shadow-md transition cursor-pointer">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i>Salvar Configurações da Loja
+            </button>
+          </div>
+        </section>
+
+        <!-- ABA 3: CORES & LAYOUT -->
+        <section id="admin-tab-colors" class="admin-tab-pane hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-4">
+            <h3 class="text-lg font-bold text-stone-900">Paletas Prontas (1 Clique)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <button type="button" data-theme-preset="classic" class="theme-preset-btn p-3 rounded-xl border border-stone-200 hover:border-stone-400 text-left transition cursor-pointer">
+                <div class="flex gap-1.5 mb-2">
+                  <span class="w-5 h-5 rounded-full bg-[#3D2314]"></span>
+                  <span class="w-5 h-5 rounded-full bg-[#C85A32]"></span>
+                  <span class="w-5 h-5 rounded-full bg-[#FDFBF7] border"></span>
+                </div>
+                <p class="text-xs font-bold text-stone-900">Trigo Dourado</p>
+                <p class="text-[11px] text-stone-500">Marrom &amp; Terracota</p>
+              </button>
+
+              <button type="button" data-theme-preset="rose" class="theme-preset-btn p-3 rounded-xl border border-stone-200 hover:border-stone-400 text-left transition cursor-pointer">
+                <div class="flex gap-1.5 mb-2">
+                  <span class="w-5 h-5 rounded-full bg-[#4A2535]"></span>
+                  <span class="w-5 h-5 rounded-full bg-[#D94E72]"></span>
+                  <span class="w-5 h-5 rounded-full bg-[#FFF9FA] border"></span>
+                </div>
+                <p class="text-xs font-bold text-stone-900">Confeitaria Rosé</p>
+                <p class="text-[11px] text-stone-500">Marsala &amp; Rosa</p>
+              </button>
+
+              <button type="button" data-theme-preset="pistachio" class="theme-preset-btn p-3 rounded-xl border border-stone-200 hover:border-stone-400 text-left transition cursor-pointer">
+                <div class="flex gap-1.5 mb-2">
+                  <span class="w-5 h-5 rounded-full bg-[#1F3A2E]"></span>
+                  <span class="w-5 h-5 rounded-full bg-[#2E8B57]"></span>
+                  <span class="w-5 h-5 rounded-full bg-[#F7FBF8] border"></span>
+                </div>
+                <p class="text-xs font-bold text-stone-900">Café &amp; Pistache</p>
+                <p class="text-[11px] text-stone-500">Verde Botânico</p>
+              </button>
+
+              <button type="button" data-theme-preset="dark" class="theme-preset-btn p-3 rounded-xl border border-stone-200 hover:border-stone-400 text-left transition cursor-pointer">
+                <div class="flex gap-1.5 mb-2">
+                  <span class="w-5 h-5 rounded-full bg-[#141414]"></span>
+                  <span class="w-5 h-5 rounded-full bg-[#D97706]"></span>
+                  <span class="w-5 h-5 rounded-full bg-[#1C1917] border"></span>
+                </div>
+                <p class="text-xs font-bold text-stone-900">Bistrô Noturno</p>
+                <p class="text-[11px] text-stone-500">Modo Escuro &amp; Âmbar</p>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+              <h3 class="text-lg font-bold text-stone-900">Personalização Fina das Cores</h3>
+              <button id="btn-reset-colors" type="button" class="text-xs font-bold text-terracotta-600 hover:underline cursor-pointer">
+                Restaurar Padrão
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <label class="flex items-center justify-between p-3 rounded-xl border border-stone-200 bg-stone-50 cursor-pointer">
+                <div>
+                  <p class="text-xs font-bold text-stone-900">Cor Primária</p>
+                  <p class="text-[11px] text-stone-500">Cabeçalho, sacola e abas</p>
+                </div>
+                <input id="clr-primary" type="color" class="w-10 h-10 rounded-lg border-0 bg-transparent cursor-pointer" />
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-xl border border-stone-200 bg-stone-50 cursor-pointer">
+                <div>
+                  <p class="text-xs font-bold text-stone-900">Cor de Destaque (CTA)</p>
+                  <p class="text-[11px] text-stone-500">Botões, ícones e badges</p>
+                </div>
+                <input id="clr-accent" type="color" class="w-10 h-10 rounded-lg border-0 bg-transparent cursor-pointer" />
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-xl border border-stone-200 bg-stone-50 cursor-pointer">
+                <div>
+                  <p class="text-xs font-bold text-stone-900">Fundo da Página</p>
+                  <p class="text-[11px] text-stone-500">Cor geral do fundo</p>
+                </div>
+                <input id="clr-bg" type="color" class="w-10 h-10 rounded-lg border-0 bg-transparent cursor-pointer" />
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-xl border border-stone-200 bg-stone-50 cursor-pointer">
+                <div>
+                  <p class="text-xs font-bold text-stone-900">Fundo dos Cards</p>
+                  <p class="text-[11px] text-stone-500">Cartões de produtos</p>
+                </div>
+                <input id="clr-surface" type="color" class="w-10 h-10 rounded-lg border-0 bg-transparent cursor-pointer" />
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-xl border border-stone-200 bg-stone-50 cursor-pointer">
+                <div>
+                  <p class="text-xs font-bold text-stone-900">Cor dos Textos</p>
+                  <p class="text-[11px] text-stone-500">Títulos e descrições</p>
+                </div>
+                <input id="clr-text" type="color" class="w-10 h-10 rounded-lg border-0 bg-transparent cursor-pointer" />
+              </label>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button id="btn-adm-save-colors" type="button" class="bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold px-6 py-3 rounded-xl shadow-md transition cursor-pointer">
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i>Salvar Cores do Layout
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA 4: SEÇÕES / CATEGORIAS -->
+        <section id="admin-tab-categories" class="admin-tab-pane hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-4">
+            <h3 class="text-lg font-bold text-stone-900">Adicionar Nova Seção / Categoria</h3>
+            <form id="adm-add-cat-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="adm-new-cat-name" type="text" placeholder="Nome da seção (ex: Pães Especiais)" required class="bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+              <select id="adm-new-cat-icon" class="bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                <option value="fa-solid fa-bread-slice">🥖 Pães / Fornada</option>
+                <option value="fa-solid fa-cake-candles">🍰 Doces &amp; Bolos</option>
+                <option value="fa-solid fa-burger">🥐 Salgados &amp; Lanches</option>
+                <option value="fa-solid fa-mug-hot">☕ Cafés &amp; Bebidas</option>
+                <option value="fa-solid fa-gift">🎁 Kits &amp; Cestas</option>
+                <option value="fa-solid fa-cheese">🧀 Frios &amp; Queijos</option>
+                <option value="fa-solid fa-cookie-bite">🍪 Biscoitos &amp; Cookies</option>
+                <option value="fa-solid fa-ice-cream">🍨 Sobremesas Geladas</option>
+              </select>
+              <button type="submit" class="bg-stone-900 hover:bg-stone-950 text-white font-bold rounded-xl px-4 py-2.5 text-sm transition cursor-pointer">
+                <i class="fa-solid fa-plus mr-1.5"></i>Adicionar Seção
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+            <div>
+              <h3 class="text-lg font-bold text-stone-900">Seções Atuais (Ativar, Desativar e Ordenar)</h3>
+              <p class="text-xs text-stone-500">Use o botão <strong>Ativa/Desativada</strong> para ocultar uma seção do cardápio sem perder seus produtos.</p>
+            </div>
+            <div id="adm-categories-list" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+        <!-- ABA 5: PRODUTOS -->
+        <section id="admin-tab-products" class="admin-tab-pane hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-stone-200 p-4">
+            <div class="relative flex-1 min-w-[220px]">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+              <input id="adm-prod-search" type="search" placeholder="Filtrar produtos no admin..." class="w-full bg-stone-50 border border-stone-300 rounded-xl pl-9 pr-3 py-2 text-sm outline-none" />
+            </div>
+            <button id="btn-adm-new-product" type="button" class="bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-plus"></i>
+              <span>Novo Produto</span>
+            </button>
+          </div>
+
+          <div id="adm-products-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- ABA 6: GATEWAYS DE PAGAMENTO -->
+        <section id="admin-tab-gateways" class="admin-tab-pane hidden space-y-5">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-stone-900 flex items-start gap-3">
+            <i class="fa-solid fa-circle-info text-amber-600 text-lg mt-0.5"></i>
+            <div>
+              <p class="font-bold">Conexão Rápida com Gateways de Pagamento</p>
+              <p class="mt-0.5 text-stone-700">
+                O <strong>Pix QR Code (EMV)</strong> funciona 100% nativo sem servidor usando sua chave Pix. Para <strong>Mercado Pago, Stripe e PagBank</strong>, escolha entre <strong>Modo Sandbox</strong>, <strong>Link de Pagamento</strong> ou <strong>Endpoint API</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg">
+                    <i class="fa-brands fa-pix"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-sans font-bold text-stone-900 text-sm">Pix Automático (QR Code Real)</h3>
+                    <p class="text-[11px] text-stone-500">Gera QR Code EMV + Copia e Cola com valor exato</p>
+                  </div>
+                </div>
+                <input id="gw-pix-enabled" type="checkbox" class="w-5 h-5 accent-teal-600 cursor-pointer" />
+              </div>
+              <div class="space-y-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Chave Pix</label>
+                  <input id="gw-pix-key" type="text" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs outline-none" />
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Nome do Recebedor</label>
+                    <input id="gw-pix-merchant" type="text" maxlength="25" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">Cidade</label>
+                    <input id="gw-pix-city" type="text" maxlength="15" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs outline-none" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-handshake-angle"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-sans font-bold text-stone-900 text-sm">Mercado Pago</h3>
+                    <p class="text-[11px] text-stone-500">Cartão de Crédito até 12x, Débito e Saldo MP</p>
+                  </div>
+                </div>
+                <input id="gw-mp-enabled" type="checkbox" class="w-5 h-5 accent-sky-600 cursor-pointer" />
+              </div>
+              <div class="space-y-2.5">
+                <select id="gw-mp-mode" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs outline-none">
+                  <option value="sandbox">Modo Sandbox / Checkout Simulado (Demo)</option>
+                  <option value="link">Link de Pagamento Mercado Pago</option>
+                  <option value="api">Endpoint API Próprio (Checkout Pro)</option>
+                </select>
+                <input id="gw-mp-publickey" type="text" placeholder="Public Key (APP_USR-...)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs outline-none font-mono" />
+                <input id="gw-mp-url" type="url" placeholder="Link de Pagamento ou Endpoint API" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs outline-none" />
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+              <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
+                    <i class="fa-brands fa-stripe-s"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-sans font-bold text-stone-900 text-sm">Stripe (Cartões, Apple &amp; Google Pay)</h3>
+                    <p class="text-[11px] text-stone-500">Checkout rápido global com alta conversão</p>
+                  </div>
+                </div>
+                <input id="gw-stripe-enabled" type="checkbox" class="w-5 h-5 accent-indigo-600 cursor-pointer" />
+              </div>
+              <div class="space-y-2.5">
+                <select id="gw-stripe-mode" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs outline-none">
+                  <option value="sandbox">Modo Sandbox / Checkout Simulado (Demo)</option>
+                  <option value="link">Stripe Payment Link</option>
+                  <option value="api">Stripe Checkout Session Endpoint</option>
+                </select>
+                <input id="gw-stripe-publickey" type="text" placeholder="Publishable Key (pk_test_...)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs outline-none font-mono" />
+                <input id="gw-stripe-url" type="url" placeholder="Payment Link ou Endpoint Backend" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs outline-none" />
+              </div>
+            </div>
+
+            <div class="space-y-5">
+              <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                      <i class="fa-solid fa-credit-card"></i>
+                    </div>
+                    <div>
+                      <h3 class="font-sans font-bold text-stone-900 text-sm">PagBank (PagSeguro)</h3>
+                      <p class="text-[11px] text-stone-500">Link de pagamento ou API PagBank</p>
+                    </div>
+                  </div>
+                  <input id="gw-pagbank-enabled" type="checkbox" class="w-5 h-5 accent-amber-600 cursor-pointer" />
+                </div>
+                <div class="space-y-2.5">
+                  <select id="gw-pagbank-mode" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs outline-none">
+                    <option value="sandbox">Modo Sandbox / Checkout Simulado (Demo)</option>
+                    <option value="link">Link de Pagamento PagBank</option>
+                    <option value="api">Endpoint API PagBank</option>
+                  </select>
+                  <input id="gw-pagbank-url" type="url" placeholder="https://pag.ae/... ou Endpoint API" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs outline-none" />
+                </div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-2.5">
+                <h3 class="font-sans font-bold text-stone-900 text-sm border-b border-stone-200 pb-2">Pagamentos Presenciais (Entrega / Balcão)</h3>
+                <label class="flex items-center justify-between py-1 cursor-pointer">
+                  <span class="text-xs font-semibold text-stone-700"><i class="fa-regular fa-credit-card mr-1.5 text-terracotta-500"></i>Cartão na Maquininha (Crédito/Débito)</span>
+                  <input id="gw-offline-card" type="checkbox" class="w-4 h-4 accent-[#C85A32]" />
+                </label>
+                <label class="flex items-center justify-between py-1 cursor-pointer">
+                  <span class="text-xs font-semibold text-stone-700"><i class="fa-solid fa-money-bill-wave mr-1.5 text-emerald-600"></i>Dinheiro (com opção de troco)</span>
+                  <input id="gw-offline-cash" type="checkbox" class="w-4 h-4 accent-[#C85A32]" />
+                </label>
+                <label class="flex items-center justify-between py-1 cursor-pointer">
+                  <span class="text-xs font-semibold text-stone-700"><i class="fa-solid fa-utensils mr-1.5 text-amber-600"></i>Vale-Refeição (VR / Alelo / Sodexo)</span>
+                  <input id="gw-offline-vr" type="checkbox" class="w-4 h-4 accent-[#C85A32]" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button id="btn-adm-save-gateways" type="button" class="bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold px-6 py-3 rounded-xl shadow-md transition cursor-pointer">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i>Salvar Gateways de Pagamento
+            </button>
+          </div>
+        </section>
+
+        <!-- ABA 7: INTEGRAÇÃO WHATSAPP -->
+        <section id="admin-tab-whatsapp" class="admin-tab-pane hidden space-y-5">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs sm:text-sm text-emerald-950 flex items-start gap-3">
+            <i class="fa-brands fa-whatsapp text-emerald-600 text-2xl mt-0.5"></i>
+            <div>
+              <p class="font-bold">Recebimento de Pedidos no WhatsApp</p>
+              <p class="mt-0.5 text-emerald-800">
+                Defina o número oficial que receberá os pedidos detalhados. O DDI <code>55</code> é adicionado automaticamente se você digitar apenas DDD + número.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-4">
+              <h3 class="text-lg font-bold text-stone-900 border-b border-stone-200 pb-2">Número &amp; Comportamento</h3>
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">WhatsApp Receptor dos Pedidos *</label>
+                <div class="flex gap-2">
+                  <input id="adm-wa-phone" type="text" placeholder="5511999998888" class="flex-1 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-mono outline-none" />
+                  <button id="btn-adm-test-wa" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0 transition cursor-pointer">
+                    <i class="fa-solid fa-paper-plane"></i> Testar
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Ao clicar em "Finalizar Pedido"</label>
+                <select id="adm-wa-dispatch-mode" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                  <option value="direct">Abrir WhatsApp diretamente (1 clique + fallback na tela)</option>
+                  <option value="preview">Mostrar prévia da mensagem antes de abrir o WhatsApp</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Saudação Inicial da Mensagem</label>
+                <input id="adm-wa-greeting" type="text" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+                <h3 class="text-lg font-bold text-stone-900">Disparo via Webhook / API</h3>
+                <span class="text-[10px] font-bold uppercase bg-stone-100 text-stone-700 px-2 py-0.5 rounded-full">Opcional</span>
+              </div>
+              <p class="text-xs text-stone-600">
+                Conecte com <strong>Evolution API, Z-API, Make ou n8n</strong>. Ao finalizar, enviaremos um <code>POST</code> em JSON automaticamente com todos os dados do pedido.
+              </p>
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">URL do Webhook (POST JSON)</label>
+                <input id="adm-wa-webhook-url" type="url" placeholder="https://seu-n8n-ou-api.com/webhook/pedido" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-xs font-mono outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Token Authorization (Bearer)</label>
+                <input id="adm-wa-webhook-token" type="password" placeholder="Opcional" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-xs font-mono outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button id="btn-adm-save-whatsapp" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition cursor-pointer">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i>Salvar Integração WhatsApp
+            </button>
+          </div>
+        </section>
+
+        <!-- ABA 8: BANCO DE DADOS, SQL & BACKUPS -->
+        <section id="admin-tab-database" class="admin-tab-pane hidden space-y-5">
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+              <div>
+                <h3 class="text-lg font-bold text-stone-900">Banco de Dados: Local (IndexedDB) &amp; Nuvem (Supabase)</h3>
+                <p class="text-xs text-stone-600">Funciona offline no <strong>IndexedDB</strong> e sincroniza pedidos na nuvem quando conectado ao Supabase.</p>
+              </div>
+              <span id="adm-db-mode-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                IndexedDB Local Ativo
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Modo de Persistência</label>
+                <select id="adm-db-mode" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-sm outline-none">
+                  <option value="local">Local (IndexedDB - Offline/Rápido)</option>
+                  <option value="supabase">Híbrido (IndexedDB + Supabase Cloud)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Supabase Project URL</label>
+                <input id="adm-db-sb-url" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-mono outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Supabase Anon Public Key</label>
+                <input id="adm-db-sb-key" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-mono outline-none" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <button id="btn-adm-save-db" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition cursor-pointer">
+                <i class="fa-solid fa-floppy-disk mr-1"></i>Salvar Conexão
+              </button>
+              <button id="btn-adm-test-db" type="button" class="bg-stone-100 hover:bg-stone-200 text-stone-900 font-bold px-4 py-2 rounded-xl text-xs transition cursor-pointer">
+                <i class="fa-solid fa-plug-circle-check mr-1"></i>Testar Conexão Supabase
+              </button>
+              <button id="btn-adm-sync-up" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition cursor-pointer">
+                <i class="fa-solid fa-cloud-arrow-up mr-1"></i>Sincronizar Cardápio para Nuvem
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-bold text-stone-900">Script SQL Completo (PostgreSQL / Supabase)</h3>
+                <p class="text-xs text-stone-600">Criação das 7 tabelas relacionais (<code>stores</code>, <code>categories</code>, <code>products</code>, <code>product_addons</code>, <code>payment_gateways</code>, <code>orders</code>, <code>order_items</code>), índices e seed.</p>
+              </div>
+              <div class="flex gap-2">
+                <button id="btn-copy-sql" type="button" class="bg-stone-900 hover:bg-stone-950 text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">
+                  <i class="fa-regular fa-copy mr-1"></i>Copiar SQL
+                </button>
+                <button id="btn-download-sql" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">
+                  <i class="fa-solid fa-download mr-1"></i>Baixar schema.sql
+                </button>
+              </div>
+            </div>
+            <pre id="adm-sql-preview" class="bg-stone-950 text-emerald-300 p-4 rounded-2xl text-[11px] font-mono overflow-x-auto max-h-72 custom-scroll leading-relaxed"></pre>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+            <h3 class="text-lg font-bold text-stone-900">Backups &amp; Restauração</h3>
+            <div class="flex flex-wrap gap-3">
+              <button id="btn-export-json" type="button" class="bg-stone-900 hover:bg-stone-950 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition cursor-pointer">
+                <i class="fa-solid fa-download"></i>
+                <span>Baixar Backup (.JSON)</span>
+              </button>
+
+              <label class="bg-stone-100 hover:bg-stone-200 text-stone-900 font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition cursor-pointer">
+                <i class="fa-solid fa-upload"></i>
+                <span>Importar Backup (.JSON)</span>
+                <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+
+              <button id="btn-reset-factory" type="button" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition cursor-pointer">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Restaurar Banco Padrão</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL DE CRIAR / EDITAR PRODUTO (ADMIN)
+  ========================================================== -->
+  <div id="admin-product-modal" class="fixed inset-0 z-[65] hidden" role="dialog" aria-modal="true">
+    <div id="admin-product-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-xs animate-fade-in"></div>
+    <div class="relative min-h-full flex items-center justify-center p-4 pointer-events-none">
+      <div class="bg-white text-stone-900 w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden pointer-events-auto animate-slide-up max-h-[92vh] flex flex-col">
+        <div class="bg-stone-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
+          <h3 id="adm-prod-modal-title" class="text-lg font-bold">Editar Produto</h3>
+          <button id="btn-close-adm-prod-modal" type="button" aria-label="Fechar editor" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="adm-prod-form" class="p-5 overflow-y-auto custom-scroll space-y-4 flex-1">
+          <input id="adm-p-id" type="hidden" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-stone-700 mb-1">Nome do Produto *</label>
+              <input id="adm-p-name" type="text" required class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-sm outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Seção / Categoria *</label>
+              <select id="adm-p-category" required class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-sm outline-none"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Preço Base (R$) *</label>
+              <input id="adm-p-price" type="number" step="0.10" min="0" required class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-sm outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Descrição Apetitosa *</label>
+            <textarea id="adm-p-desc" rows="2" required class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-sm outline-none resize-none"></textarea>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-stone-700">Foto do Produto (URL ou Upload)</label>
+            <div class="flex items-center gap-3">
+              <img id="adm-p-img-preview" src="" alt="Prévia" class="w-16 h-16 rounded-xl object-cover bg-stone-100 border border-stone-300 shrink-0" />
+              <div class="flex-1 space-y-1.5">
+                <input id="adm-p-image" type="text" placeholder="https://..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-1.5 text-xs outline-none" />
+                <label class="inline-flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-900 font-semibold px-3 py-1 rounded-lg text-xs cursor-pointer">
+                  <i class="fa-solid fa-camera"></i> Enviar Foto do PC / Celular
+                  <input id="adm-p-image-file" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-stone-700">Etiquetas (Tags)</label>
+            <div class="flex flex-wrap gap-2">
+              <label class="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-200 px-2.5 py-1 rounded-lg text-xs cursor-pointer">
+                <input type="checkbox" value="Mais pedido" class="adm-p-tag-cb accent-[#C85A32]" /> Mais pedido
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-200 px-2.5 py-1 rounded-lg text-xs cursor-pointer">
+                <input type="checkbox" value="Saiu do forno" class="adm-p-tag-cb accent-[#C85A32]" /> Saiu do forno
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-200 px-2.5 py-1 rounded-lg text-xs cursor-pointer">
+                <input type="checkbox" value="Vegano" class="adm-p-tag-cb accent-[#C85A32]" /> Vegano
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-stone-50 border border-stone-200 px-2.5 py-1 rounded-lg text-xs cursor-pointer">
+                <input type="checkbox" value="Artesanal" class="adm-p-tag-cb accent-[#C85A32]" /> Artesanal
+              </label>
+            </div>
+            <label class="flex items-center gap-2 pt-1 cursor-pointer">
+              <input id="adm-p-available" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+              <span class="text-xs font-bold text-stone-800">Produto disponível para venda (desmarque para "Esgotado")</span>
+            </label>
+          </div>
+
+          <div class="space-y-2 border-t border-stone-200 pt-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-stone-800">Adicionais &amp; Personalizações</label>
+              <button id="btn-adm-add-addon-row" type="button" class="text-xs font-bold text-terracotta-600 hover:underline cursor-pointer">
+                + Novo Adicional
+              </button>
+            </div>
+            <div id="adm-p-addons-container" class="space-y-2"></div>
+          </div>
+
+          <div class="pt-3 border-t border-stone-200 flex justify-end gap-2">
+            <button id="btn-cancel-adm-prod" type="button" class="bg-stone-100 hover:bg-stone-200 text-stone-900 font-bold px-4 py-2.5 rounded-xl text-sm cursor-pointer">
+              Cancelar
+            </button>
+            <button type="submit" class="bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow transition cursor-pointer">
+              Salvar Produto
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+</body>
+</html>
